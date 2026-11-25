@@ -1,0 +1,14 @@
+# أسرار: لا ترفعها أبدًا
+.env
+*.env
+
+# بايثون
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# ملفات النظام والمحرر
+.vscode/
+Thumbs.db
+.DS_Store
