@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الإداريين | مبادرة النخبة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <span class="brand">مبادرة النخبة</span>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="books.html">الكتب</a>
+      <a href="exams.html">الامتحانات</a>
+      <a href="solutions.html">الحلول</a>
+      <a href="summaries.html">المذكرات</a>
+      <a href="admins.html" class="active">الإداريين</a>
+      <a href="about.html">عن المبادرة</a>
+      <a href="contact.html">تواصل معنا</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1 class="page-title">الإداريين</h1>
+    <p class="page-desc">مشرفو المواد في المبادرة. تواصل مع مشرف المادة عبر تيليجرام.</p>
+
+    <div id="admins"></div>
+  </main>
+
+  <script>
+    const admins = {
+      "التربية الإسلامية": ["ayosh_124", "iiEmvnn", "hasjafr", "OmarAljundi", "oody1892", "Hiba_seedahmad309", "Mon3em370"],
+      "اللغة العربية": ["tota9omer", "JBabiker", "Abohemed26", "hx1an", "Moumin127", "ahmed_abu_alalaa", "Mo_yaseen45", "minn_hisha", "Mahasin_amin"],
+      "اللغة الإنجليزية": ["Mohvb_amh3r", "ggmu0010", "S_A83_r", "hamur_09", "AmmarJm1", "hayfofo", "honey11Sh13"],
+      "الرياضيات المتخصصة": ["Hamadh_7_7_7_7", "muzn_x", "ALP_M0", "Lowkey_m07", "MO7AMMED375", "misswoodys", "Mohvb_amh3r", "fatimakhider"],
+      "الكيمياء": ["Ahmedmirghani28", "rozaa_147", "MO7AMMED375", "i_Islam_8", "hm3d7273", "Mahasin_amin"],
+      "الفيزياء": ["maloz_01", "Hamadh_7_7_7_7", "mala2412", "yasmky", "tartelna", "EihabHassanN", "fatimakhider", "MO7AMMED375", "Its_MzSd"],
+      "الأحياء": ["tuga8025", "Lowkey_m07", "misswoodys", "honey11Sh13", "Alharith12", "Moumin127", "MudathirIbnkamal", "m_o_belal187322", "Asfar2009", "alahaytham"],
+      "الهندسية": ["Hx1an", "Maal345", "mawa405", "Hamadh_7_7_7_7", "ah_o0md"],
+      "الحاسوب": ["ah_mmv", "Mon3em370"],
+      "المواد الأدبية": ["oody1892", "maeenoo"]
+    };
+
+    const container = document.getElementById("admins");
+
+    for (const subject in admins) {
+      const block = document.createElement("section");
+      block.className = "text-block";
+
+      const title = document.createElement("h2");
+      title.textContent = subject;
+      block.appendChild(title);
+
+      const list = document.createElement("div");
+      list.className = "handles";
+
+      admins[subject].forEach(function (handle) {
+        const link = document.createElement("a");
+        link.href = "https://t.me/" + handle;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = "@" + handle;
+        list.appendChild(link);
+      });
+
+      block.appendChild(list);
+      container.appendChild(block);
+    }
+  </script>
+
+</body>
+</html>

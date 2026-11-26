@@ -122,3 +122,20 @@ body {
 
 .text-block h2 { font-size: 18px; color: var(--brand); margin-bottom: 10px; }
 .text-block p { line-height: 2; }
+.handles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.handles a {
+  direction: ltr;
+  font-size: 14px;
+  padding: 6px 12px;
+  color: var(--brand);
+  text-decoration: none;
+  background: var(--brand-soft);
+  border-radius: 8px;
+}
+
+.handles a:hover { background: var(--brand); color: var(--white); }
