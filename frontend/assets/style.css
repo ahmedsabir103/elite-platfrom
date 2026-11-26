@@ -169,3 +169,16 @@ body {
 }
 
 .row-link:hover { background: var(--brand); color: var(--white); }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.brand img {
+  height: 40px;
+  width: 40px;
+  object-fit: cover;
+  border-radius: 8px;
+}
