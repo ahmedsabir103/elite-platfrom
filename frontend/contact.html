@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تواصل معنا | مبادرة النخبة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <span class="brand">مبادرة النخبة</span>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="books.html">الكتب</a>
+      <a href="exams.html">الامتحانات</a>
+      <a href="solutions.html">الحلول</a>
+      <a href="summaries.html">المذكرات</a>
+      <a href="admins.html">الإداريين</a>
+      <a href="about.html">عن المبادرة</a>
+      <a href="contact.html" class="active">تواصل معنا</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1 class="page-title">تواصل معنا</h1>
+    <p class="page-desc">قنواتنا الرسمية، تابعنا واسأل وشارك.</p>
+
+    <div id="channels" class="rows"></div>
+  </main>
+
+  <script>
+    const channels = [
+      { name: "أخبار المبادرة", url: "https://t.me/nokhbanews889" },
+      { name: "عون", url: "https://t.me/ounalnukhba" },
+      { name: "سؤالنا", url: "https://t.me/Sualna" },
+      { name: "مجتمع النخبة", url: "https://t.me/alnukhbain" }
+    ];
+
+    const container = document.getElementById("channels");
+
+    channels.forEach(function (channel) {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const name = document.createElement("span");
+      name.className = "row-name";
+      name.textContent = channel.name;
+      row.appendChild(name);
+
+      const link = document.createElement("a");
+      link.className = "row-link";
+      link.href = channel.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "فتح";
+      row.appendChild(link);
+
+      container.appendChild(row);
+    });
+  </script>
+
+</body>
+</html>

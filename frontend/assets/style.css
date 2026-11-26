@@ -139,3 +139,33 @@ body {
 }
 
 .handles a:hover { background: var(--brand); color: var(--white); }
+.rows {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.row:last-child { border-bottom: none; }
+
+.row-name { font-weight: 600; }
+
+.row-soon { font-size: 13px; color: var(--muted); }
+
+.row-link {
+  font-size: 14px;
+  padding: 6px 16px;
+  color: var(--brand);
+  text-decoration: none;
+  background: var(--brand-soft);
+  border-radius: 8px;
+}
+
+.row-link:hover { background: var(--brand); color: var(--white); }
