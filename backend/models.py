@@ -16,6 +16,7 @@ class File(Base):
     kind: Mapped[str] = mapped_column(String(20), index=True)
     # السنة للامتحانات والحلول والمذكرات فقط، وتبقى فارغة للكتب
     year: Mapped[int | None] = mapped_column(Integer, nullable=True, index=True)
-    # معرّف الملف في تيليجرام، لا نعرضه للزوار
-    telegram_file_id: Mapped[str] = mapped_column(String(300), unique=True)
+    # معرّفات الملف في تيليجرام، ولا نعرضها للزوار
+    telegram_file_id: Mapped[str] = mapped_column(String(300))
+    telegram_unique_id: Mapped[str] = mapped_column(String(100), unique=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
