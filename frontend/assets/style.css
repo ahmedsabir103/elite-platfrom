@@ -310,3 +310,22 @@ body {
   color: #4A4F55;
   font-size: 13px;
 }
+.file-list { display: grid; gap: 10px; }
+
+.file-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.file-title { font-weight: 600; line-height: 1.7; }
+.file-meta { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .file-card { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
