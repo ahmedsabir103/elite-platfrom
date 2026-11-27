@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from fastapi import Depends, FastAPI
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
@@ -9,10 +12,7 @@ Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Elite Platform")
 
-
-@app.get("/")
-def home():
-    return {"message": "مرحبًا من خادم مبادرة النخبة"}
+FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
 
 
 @app.get("/api/health")
@@ -46,3 +46,7 @@ def list_files(
         }
         for f in files
     ]
+
+
+# يجب أن يبقى هذا السطر في آخر الملف، بعد كل عناوين /api
+app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
