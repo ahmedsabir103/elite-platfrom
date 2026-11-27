@@ -1,11 +1,13 @@
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 from database import Base, engine, get_db
 from models import File
+from telegram_files import TelegramError, get_pdf_path
 
 # ينشئ الجداول إن لم تكن موجودة
 Base.metadata.create_all(bind=engine)
@@ -46,6 +48,34 @@ def list_files(
         }
         for f in files
     ]
+
+
+@app.get("/api/files/{file_id}")
+def file_details(file_id: int, db: Session = Depends(get_db)):
+    f = db.get(File, file_id)
+    if not f:
+        raise HTTPException(status_code=404, detail="الملف غير موجود")
+    return {
+        "id": f.id,
+        "title": f.title,
+        "subject": f.subject,
+        "kind": f.kind,
+        "year": f.year,
+    }
+
+
+@app.get("/api/files/{file_id}/pdf")
+def file_pdf(file_id: int, db: Session = Depends(get_db)):
+    f = db.get(File, file_id)
+    if not f:
+        raise HTTPException(status_code=404, detail="الملف غير موجود")
+    try:
+        path = get_pdf_path(f.id, f.telegram_file_id)
+    except TelegramError:
+        raise HTTPException(status_code=502, detail="تعذّر تحميل الملف الآن")
+    return FileResponse(
+        path, media_type="application/pdf", headers={"Content-Disposition": "inline"}
+    )
 
 
 # يجب أن يبقى هذا السطر في آخر الملف، بعد كل عناوين /api

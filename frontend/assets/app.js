@@ -39,8 +39,12 @@
 
     box.hidden = true;
     files.forEach(function (f) {
-      var card = document.createElement("div");
+      var card = document.createElement("a");
       card.className = "file-card";
+      card.href = "viewer.html?id=" + f.id;
+
+      var info = document.createElement("span");
+      info.className = "file-info";
 
       var title = document.createElement("span");
       title.className = "file-title";
@@ -50,8 +54,15 @@
       meta.className = "file-meta";
       meta.textContent = f.subject + (f.year ? " • " + f.year : "");
 
-      card.appendChild(title);
-      card.appendChild(meta);
+      info.appendChild(title);
+      info.appendChild(meta);
+
+      var open = document.createElement("span");
+      open.className = "file-open";
+      open.textContent = "فتح الملف";
+
+      card.appendChild(info);
+      card.appendChild(open);
       list.appendChild(card);
     });
   }

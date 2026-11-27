@@ -329,3 +329,58 @@ body {
 @media (max-width: 480px) {
   .file-card { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
+a.file-card { text-decoration: none; color: inherit; }
+a.file-card:hover { border-color: var(--brand); }
+
+.file-info { display: flex; flex-direction: column; gap: 2px; }
+
+.file-open {
+  flex-shrink: 0;
+  padding: 7px 16px;
+  font-size: 14px;
+  color: var(--brand);
+  background: var(--brand-soft);
+  border-radius: 8px;
+}
+
+.viewer-body { background: #ECEAE4; }
+
+.viewer-bar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+}
+
+.viewer-back {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  font-size: 14px;
+  color: var(--brand);
+  text-decoration: none;
+  background: var(--brand-soft);
+  border-radius: 8px;
+}
+
+.viewer-title {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer { max-width: 924px; margin: 0 auto; padding: 16px 12px 40px; }
+
+.viewer-page {
+  display: block;
+  margin: 0 auto 12px;
+  background: var(--white);
+  border: 1px solid var(--border);
+}
+
+.viewer-status { padding: 48px 0; text-align: center; color: var(--muted); }
