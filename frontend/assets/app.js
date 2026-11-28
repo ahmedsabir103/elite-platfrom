@@ -1,4 +1,34 @@
 (function () {
+  var page = location.pathname.split("/").pop();
+  if (page === "welcome.html") return;
+
+  fetch("/api/me")
+    .then(function (r) {
+      if (r.status === 401) {
+        location.replace("welcome.html");
+        return null;
+      }
+      return r.ok ? r.json() : null;
+    })
+    .then(function (user) {
+      if (!user) return;
+      var nav = document.querySelector(".nav");
+      if (!nav) return;
+      var out = document.createElement("a");
+      out.href = "#";
+      out.textContent = "خروج";
+      out.addEventListener("click", function (e) {
+        e.preventDefault();
+        fetch("/api/auth/logout", { method: "POST" }).finally(function () {
+          location.replace("welcome.html");
+        });
+      });
+      nav.appendChild(out);
+    })
+    .catch(function () {});
+})();
+
+(function () {
   var KINDS = {
     "books.html": "book",
     "exams.html": "exam",
