@@ -397,3 +397,85 @@ a.file-card:hover { border-color: var(--brand); }
   line-height: 1.8;
   color: #A33A2E;
 }
+.viewer-bar { flex-wrap: wrap; }
+.viewer-title { flex: 1 1 140px; min-width: 0; }
+
+.viewer-save {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--white);
+  background: var(--brand);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.viewer-save:disabled { opacity: 0.6; cursor: default; }
+.viewer-save[data-saved="1"] { color: var(--brand); background: var(--brand-soft); }
+
+.viewer-hint {
+  max-width: 900px;
+  margin: 10px auto 0;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.viewer-hint:empty { display: none; }
+/* بطاقات الملفات: زر الفتح وتحته زر الحفظ */
+.file-card:hover { border-color: var(--brand); }
+a.file-info { flex: 1; min-width: 0; text-decoration: none; color: inherit; }
+.file-actions { display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+a.file-open { text-align: center; text-decoration: none; }
+
+.file-save {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 7px 14px;
+  color: var(--muted);
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.file-save:hover { border-color: var(--brand); color: var(--brand); }
+.file-save[data-saved="1"] { color: var(--brand); background: var(--brand-soft); border-color: var(--brand-soft); }
+.file-save:disabled { opacity: 0.6; cursor: default; }
+
+@media (max-width: 480px) {
+  .file-actions { align-self: stretch; }
+}
+
+/* صفحة العرض */
+.viewer-bar { flex-wrap: wrap; }
+.viewer-title { flex: 1 1 140px; min-width: 0; }
+
+.viewer-save {
+  flex-shrink: 0;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--white);
+  background: var(--brand);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.viewer-save:disabled { opacity: 0.6; cursor: default; }
+.viewer-save[data-saved="1"] { color: var(--brand); background: var(--brand-soft); }
+
+.viewer-hint {
+  max-width: 900px;
+  margin: 10px auto 0;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+.viewer-hint:empty { display: none; }

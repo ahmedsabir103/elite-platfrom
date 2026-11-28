@@ -12,14 +12,18 @@
   <header class="viewer-bar">
     <a class="viewer-back" id="back" href="index.html">رجوع</a>
     <span class="viewer-title" id="viewer-title"></span>
+    <button class="viewer-save" id="save-btn" type="button" disabled>حفظ للعمل بدون إنترنت</button>
   </header>
+
+  <p class="viewer-hint" id="viewer-hint"></p>
 
   <main class="viewer" id="viewer">
     <p class="viewer-status" id="viewer-status">جاري تحميل الملف...</p>
   </main>
 
   <script src="assets/vendor/pdf.min.js"></script>
-    <script src="assets/app.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/offline.js"></script>
   <script src="assets/viewer.js"></script>
 </body>
 </html>
