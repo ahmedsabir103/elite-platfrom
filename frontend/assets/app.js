@@ -1,6 +1,15 @@
 (function () {
   var page = location.pathname.split("/").pop();
   if (page === "welcome.html") return;
+  
+  var navBar = document.querySelector(".nav");
+  if (navBar) {
+    var savedLink = document.createElement("a");
+    savedLink.href = "saved.html";
+    savedLink.textContent = "المحفوظة";
+    if (page === "saved.html") savedLink.className = "active";
+    navBar.appendChild(savedLink);
+  }
 
   fetch("/api/me")
     .then(function (r) {
@@ -43,6 +52,9 @@
   var box = document.querySelector(".empty");
   if (!box) return;
 
+  var canSave = !!(window.EliteOffline && window.caches);
+  var savedIds = {};
+
   var emptyText = box.textContent.trim();
   var list = document.createElement("div");
   list.className = "file-list";
@@ -54,6 +66,54 @@
   function showMessage(text) {
     box.querySelector("p").textContent = text;
     box.hidden = false;
+  }
+
+  function setSaveState(btn, saved) {
+    btn.dataset.saved = saved ? "1" : "";
+    btn.textContent = saved ? "إزالة من المحفوظة" : "حفظ للعمل بدون إنترنت";
+  }
+
+  function toggleSave(id, btn) {
+    var wasSaved = btn.dataset.saved === "1";
+    btn.disabled = true;
+    var action;
+
+    if (wasSaved) {
+      btn.textContent = "جاري الإزالة...";
+      action = EliteOffline.remove(id).then(function () {
+        delete savedIds[id];
+        setSaveState(btn, false);
+      });
+    } else {
+      btn.textContent = "جاري الحفظ...";
+      action = EliteOffline.save(id).then(function () {
+        savedIds[id] = true;
+        setSaveState(btn, true);
+      });
+    }
+
+    action
+      .catch(function () {
+        btn.textContent = "تعذّر الحفظ، حاول مرة أخرى";
+        setTimeout(function () {
+          setSaveState(btn, wasSaved);
+        }, 2500);
+      })
+      .finally(function () {
+        btn.disabled = false;
+      });
+  }
+
+  function loadSaved() {
+    if (!canSave) return Promise.resolve();
+    return EliteOffline.list()
+      .then(function (items) {
+        savedIds = {};
+        items.forEach(function (item) {
+          savedIds[item.id] = true;
+        });
+      })
+      .catch(function () {});
   }
 
   function render() {
@@ -69,12 +129,14 @@
 
     box.hidden = true;
     files.forEach(function (f) {
-      var card = document.createElement("a");
-      card.className = "file-card";
-      card.href = "viewer.html?id=" + f.id;
+      var href = "viewer.html?id=" + f.id;
 
-      var info = document.createElement("span");
+      var card = document.createElement("div");
+      card.className = "file-card";
+
+      var info = document.createElement("a");
       info.className = "file-info";
+      info.href = href;
 
       var title = document.createElement("span");
       title.className = "file-title";
@@ -87,12 +149,28 @@
       info.appendChild(title);
       info.appendChild(meta);
 
-      var open = document.createElement("span");
+      var actions = document.createElement("div");
+      actions.className = "file-actions";
+
+      var open = document.createElement("a");
       open.className = "file-open";
+      open.href = href;
       open.textContent = "فتح الملف";
+      actions.appendChild(open);
+
+      if (canSave) {
+        var saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "file-save";
+        setSaveState(saveBtn, !!savedIds[f.id]);
+        saveBtn.addEventListener("click", function () {
+          toggleSave(f.id, saveBtn);
+        });
+        actions.appendChild(saveBtn);
+      }
 
       card.appendChild(info);
-      card.appendChild(open);
+      card.appendChild(actions);
       list.appendChild(card);
     });
   }
@@ -116,8 +194,9 @@
     })
     .then(function (data) {
       all = data;
-      render();
+      return loadSaved();
     })
+    .then(render)
     .catch(function () {
       showMessage("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.");
     });

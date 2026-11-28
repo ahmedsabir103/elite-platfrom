@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المحفوظة | مبادرة النخبة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+  <header class="header">
+    <a href="index.html" class="brand"><img src="assets/elite-logo.jpg" alt="شعار مبادرة النخبة"><span>مبادرة النخبة</span></a>
+    <nav class="nav">
+      <a href="index.html">الرئيسية</a>
+      <a href="books.html">الكتب</a>
+      <a href="exams.html">الامتحانات</a>
+      <a href="solutions.html">الحلول</a>
+      <a href="summaries.html">المذكرات</a>
+      <a href="admins.html">الإداريين</a>
+      <a href="about.html">عن المبادرة</a>
+      <a href="contact.html">تواصل معنا</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1 class="page-title">المحفوظة</h1>
+    <p class="page-desc">الملفات التي حفظتَها لتفتحها بدون إنترنت. تُحفظ داخل هذا المتصفح فقط.</p>
+
+    <div id="saved-list" class="file-list"></div>
+
+    <div class="empty" id="saved-empty" hidden>
+      <p>لم تحفظ أي ملف بعد. افتح أي ملف واضغط «حفظ للعمل بدون إنترنت».</p>
+    </div>
+  </main>
+
+  <script src="assets/offline.js"></script>
+  <script src="assets/app.js"></script>
+  <script src="assets/saved.js"></script>
+</body>
+</html>
