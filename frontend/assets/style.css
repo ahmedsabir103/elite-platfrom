@@ -384,3 +384,16 @@ a.file-card:hover { border-color: var(--brand); }
 }
 
 .viewer-status { padding: 48px 0; text-align: center; color: var(--muted); }
+#google-button {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+}
+
+.welcome-error {
+  max-width: 380px;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #A33A2E;
+}
