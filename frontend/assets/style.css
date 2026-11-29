@@ -479,3 +479,4 @@ a.file-open { text-align: center; text-decoration: none; }
 }
 
 .viewer-hint:empty { display: none; }
+.welcome::before { display: none; }
