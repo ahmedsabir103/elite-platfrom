@@ -1,7 +1,13 @@
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function () {});
+  });
+}
+
 (function () {
   var page = location.pathname.split("/").pop();
   if (page === "welcome.html") return;
-  
+
   var navBar = document.querySelector(".nav");
   if (navBar) {
     var savedLink = document.createElement("a");
@@ -13,26 +19,7 @@
 
   fetch("/api/me")
     .then(function (r) {
-      if (r.status === 401) {
-        location.replace("welcome.html");
-        return null;
-      }
-      return r.ok ? r.json() : null;
-    })
-    .then(function (user) {
-      if (!user) return;
-      var nav = document.querySelector(".nav");
-      if (!nav) return;
-      var out = document.createElement("a");
-      out.href = "#";
-      out.textContent = "خروج";
-      out.addEventListener("click", function (e) {
-        e.preventDefault();
-        fetch("/api/auth/logout", { method: "POST" }).finally(function () {
-          location.replace("welcome.html");
-        });
-      });
-      nav.appendChild(out);
+      if (r.status === 401) location.replace("welcome.html");
     })
     .catch(function () {});
 })();
@@ -198,6 +185,6 @@
     })
     .then(render)
     .catch(function () {
-      showMessage("تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.");
+      showMessage("تعذّر الاتصال بالخادم. إن كنت بدون إنترنت فافتح ما حفظته من صفحة «المحفوظة».");
     });
 })();
