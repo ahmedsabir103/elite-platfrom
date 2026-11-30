@@ -1,3 +1,52 @@
 {
-  "اسم الملف كما يظهر": { "subject": "فيزياء", "kind": "exam", "year": 2022 }
+  "...": {
+    "subject": "عام",
+    "kind": "summary",
+    "year": null
+  },
+  "مذكرة الدائرة أ.معتز العركي": {
+    "subject": "رياضيات",
+    "kind": "summary",
+    "year": null
+  },
+  "حلول تمارين كتاب المتخصصة الأول": {
+    "subject": "رياضيات",
+    "kind": "solution",
+    "year": null
+  },
+  "مذكرة الدائـرة": {
+    "subject": "رياضيات",
+    "kind": "summary",
+    "year": null
+  },
+  "حلول تمارين كتاب الرياضيات الأساسية": {
+    "subject": "رياضيات أساسية",
+    "kind": "solution",
+    "year": null
+  },
+  "تعاريف كتاب المتخصصة الثاني": {
+    "subject": "رياضيات",
+    "kind": "book",
+    "year": null
+  },
+  "مذكرة في مبدأ العد": {
+    "subject": "رياضيات",
+    "kind": "summary",
+    "year": null
+  },
+  "أطلس في رسومات الأحياء": {
+    "subject": "أحياء",
+    "kind": "summary",
+    "year": null
+  },
+  "الاسعافية في قواعدالنحو رواد التميز": {
+    "subject": "العربية",
+    "kind": "summary",
+    "year": null
+  },
+  "الهيدروكربونات - مذكرة كاملpdf": {
+    "subject": "كيمياء",
+    "kind": "summary",
+    "year": null
+  }
 }

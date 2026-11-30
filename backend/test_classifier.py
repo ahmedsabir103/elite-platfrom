@@ -22,6 +22,12 @@ cases = [
     ("الكيمياء2022.pdf", "كيمياء", "summary", 2022),
     ("ملخص قوانين الفيزياء.pdf", "فيزياء", "summary", None),
     ("ملف.pdf", "عام", "summary", None),
+    ("treasure island.pdf", "الإنجليزية", "book", None),
+    ("إمتحان الفزياء 2004.pdf", "فيزياء", "exam", 2004),
+    ("إمتحان الفنون والتصميم 2005.pdf", "الفنون والتصميم", "exam", 2005),
+    ("مذكرة النهايات ودوال.pdf", "رياضيات", "summary", None),
+    ("مذكرة الاسعافية في قواعد النحو.pdf", "العربية", "summary", None),
+    ("حلول تمارين كتاب الرياضيات الأساسية.pdf", "رياضيات أساسية", "solution", None),
 ]
 
 for i, (name, subject, kind, year) in enumerate(cases, start=1):
