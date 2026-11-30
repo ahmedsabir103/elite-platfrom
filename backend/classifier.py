@@ -1,18 +1,36 @@
 import difflib
 import json
 import re
+import unicodedata
 from pathlib import Path
 
+_BASE = Path(__file__).resolve().parent
+_FIXES_FILE = _BASE / "manual_fixes.json"
+_EXTRA_FILE = _BASE / "rules_extra.json"
+
 _DIACRITICS = re.compile(r"[\u0610-\u061A\u064B-\u065F\u0670\u0640]")
+_INVISIBLE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff\u00ad]")
+_ARABIC = re.compile(r"[\u0600-\u06FF]")
+_LATIN = re.compile(r"[A-Za-z]{3,}")
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
 _LETTERS = str.maketrans(
-    {"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه", "ؤ": "و", "ئ": "ي"}
+    {
+        "أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا",
+        "ى": "ي", "ی": "ي", "ې": "ي", "ئ": "ي",
+        "ة": "ه", "ہ": "ه", "ھ": "ه",
+        "ک": "ك", "ؤ": "و",
+    }
 )
-_FIXES_FILE = Path(__file__).resolve().parent / "manual_fixes.json"
+
+
+def clean(text):
+    """يوحّد أشكال الحروف (مثل أشكال PDF) ويحذف الرموز المخفية."""
+    text = unicodedata.normalize("NFKC", text)
+    return _INVISIBLE.sub("", text)
 
 
 def normalize(text):
-    text = text.lower().translate(_DIGITS).translate(_LETTERS)
+    text = clean(text).lower().translate(_DIGITS).translate(_LETTERS)
     text = _DIACRITICS.sub("", text)
     text = re.sub(r"[_\-./\\()\[\]،,:;|+]", " ", text)
     # فصل الأرقام الملتصقة بالحروف: الفيزياء2022 -> الفيزياء 2022
@@ -36,41 +54,63 @@ def _prep(words):
     return [strip_al(normalize(w)) for w in words]
 
 
-# أضف هنا أي كلمة جديدة تظهر في أسماء الملفات
+# أضف كلمات جديدة في rules_extra.json بدل تعديل هذا الملف
 SUBJECTS = {
-    "فيزياء": ["فيزياء", "فيزيا"],
-    "رياضيات": ["رياضيات", "رياضة", "تفاضل", "تكامل"],
+    "فيزياء": ["فيزياء", "فيزيا", "فزياء"],
+    "رياضيات": [
+        "رياضيات", "رياضة", "تفاضل", "تكامل", "نهايات", "دوال",
+        "تباديل", "توافيق", "احتمالات", "متجهات", "مصفوفات",
+    ],
     "رياضيات أساسية": [],  # قاعدة خاصة: رياضيات + أساسية
     "كيمياء": ["كيمياء", "كيميا"],
     "أحياء": ["أحياء", "بيولوجي", "بيولوجيا"],
-    "العربية": ["عربية", "عربي"],
-    "الإنجليزية": ["إنجليزية", "إنجليزي", "english"],
+    "العربية": ["عربية", "عربي", "نحو", "أدب", "بلاغة", "نصوص", "إملاء"],
+    "الإنجليزية": ["إنجليزية", "إنجليزي", "انجليزية", "انجليزي", "english"],
     "هندسية": ["هندسية", "هندسة"],
     "حاسوب": ["حاسوب", "حاسب", "computer"],
-    "التربية الإسلامية": ["إسلامية", "إسلامي", "تربية"],
+    "التربية الإسلامية": [
+        "إسلامية", "إسلامي", "تربية", "قرآن", "فقه", "توحيد", "مواريث",
+    ],
     "دراسات إسلامية": [],  # قاعدة خاصة: دراسات + إسلامية
     "جغرافيا": ["جغرافيا", "جغرافية", "جغرافي"],
     "تاريخ": ["تاريخ"],
+    "الفنون والتصميم": ["فنون", "تصميم"],
 }
 GENERAL = "عام"
-ALL_SUBJECTS = set(SUBJECTS) | {GENERAL}
 
 # الترتيب مهم: الحلول، ثم المذكرات، ثم الامتحانات، ثم الكتب
 KIND_WORDS = [
     ("solution", ["حل", "حلول", "حلولات", "إجابة", "إجابات", "أجوبة"]),
-    (
-        "summary",
-        ["مذكرة", "مذكرات", "ملخص", "ملخصات", "مراجعة", "ملزمة", "ملازم",
-         "شرح", "بنك", "تمارين", "تدريبات", "ورقة", "أوراق"],
-    ),
-    (
-        "exam",
-        ["امتحان", "امتحانات", "اختبار", "اختبارات", "نموذج", "نماذج", "تجريبي"],
-    ),
+    ("summary", ["مذكرة", "مذكرات", "ملخص", "ملخصات", "مراجعة", "ملزمة", "ملازم", "شرح"]),
+    ("exam", ["امتحان", "امتحانات", "اختبار", "اختبارات", "نموذج", "نماذج", "تجريبي"]),
     ("book", ["كتاب", "كتب"]),
 ]
 VALID_KINDS = {"book", "exam", "solution", "summary"}
 
+
+def _load_extra():
+    try:
+        data = json.loads(_EXTRA_FILE.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return
+    if not isinstance(data, dict):
+        return
+    extra_subjects = data.get("subjects")
+    if isinstance(extra_subjects, dict):
+        for label, words in extra_subjects.items():
+            if isinstance(words, list):
+                SUBJECTS.setdefault(str(label), []).extend(str(w) for w in words)
+    extra_kinds = data.get("kinds")
+    if isinstance(extra_kinds, dict):
+        for kind, words in extra_kinds.items():
+            if kind in VALID_KINDS and isinstance(words, list):
+                for name, kind_list in KIND_WORDS:
+                    if name == kind:
+                        kind_list.extend(str(w) for w in words)
+
+
+_load_extra()
+ALL_SUBJECTS = set(SUBJECTS) | {GENERAL}
 SUBJECT_KEYS = {label: _prep(keys) for label, keys in SUBJECTS.items()}
 KIND_KEYS = [(kind, _prep(keys)) for kind, keys in KIND_WORDS]
 BASIC_WORDS = _prep(["أساسية", "أساسي", "أساسيات"])
@@ -78,8 +118,11 @@ STUDIES_WORDS = _prep(["دراسات", "دراسة"])
 
 
 def _match_subject(word, words):
+    candidates = [word]
+    if word.startswith("و") and len(word) > 3:
+        candidates.append(word[1:])
     for label, keys in SUBJECT_KEYS.items():
-        if word in keys:
+        if any(c in keys for c in candidates):
             if label == "رياضيات" and any(w in BASIC_WORDS for w in words):
                 return "رياضيات أساسية"
             if label == "التربية الإسلامية" and any(w in STUDIES_WORDS for w in words):
@@ -121,19 +164,19 @@ def detect_kind(words):
 
 
 def extract_year(text):
-    clean = normalize(text)
-    years = [int(y) for y in re.findall(r"(?<!\d)(20[0-3]\d)(?!\d)", clean)]
+    clean_text = normalize(text)
+    years = [int(y) for y in re.findall(r"(?<!\d)(20[0-3]\d)(?!\d)", clean_text)]
     if years:
         return max(years)
     # اسم مكسور مثل 202.3
-    digits = "".join(re.findall(r"\d", clean))
+    digits = "".join(re.findall(r"\d", clean_text))
     if len(digits) == 4 and digits.startswith("20"):
         return int(digits)
     return None
 
 
 def make_title(file_name):
-    title = re.sub(r"\.pdf$", "", file_name, flags=re.I).replace("_", " ")
+    title = re.sub(r"\.pdf$", "", clean(file_name), flags=re.I).replace("_", " ")
     return re.sub(r"\s+", " ", title).strip()
 
 
@@ -169,11 +212,19 @@ def _apply_fixes(info):
 
 def classify_detail(file_name, caption=""):
     """يرجع (التصنيف، قائمة بما يحتاج مراجعة)."""
-    text = f"{file_name} {caption}".strip()
+    text = clean(f"{file_name} {caption}".strip())
     words = tokens(text)
     year = extract_year(text)
     subject, subject_sure = detect_subject(words)
     kind, kind_sure = detect_kind(words)
+
+    # عنوان بحروف لاتينية فقط، مثل روايات اللغة الإنجليزية المقررة
+    if not _ARABIC.search(text) and _LATIN.search(text):
+        if not subject_sure:
+            subject, subject_sure = "الإنجليزية", True
+        if not kind_sure:
+            kind, kind_sure = "book", True
+
     if kind == "book":
         year = None
 
@@ -192,7 +243,7 @@ def classify_detail(file_name, caption=""):
         review.append("subject")
     if not kind_sure:
         review.append("kind")
-    if info["kind"] != "book" and info["year"] is None:
+    if info["kind"] in ("exam", "solution") and info["year"] is None:
         review.append("year")
     return info, review
 

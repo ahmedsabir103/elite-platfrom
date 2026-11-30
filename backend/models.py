@@ -19,6 +19,8 @@ class File(Base):
     # معرّفات الملف في تيليجرام، ولا نعرضها للزوار
     telegram_file_id: Mapped[str] = mapped_column(String(300))
     telegram_unique_id: Mapped[str] = mapped_column(String(100), unique=True)
+    # اسم الملف إن كان محفوظًا في مجلد library على الخادم (للملفات الكبيرة)
+    local_name: Mapped[str | None] = mapped_column(String(300), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
 
 

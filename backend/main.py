@@ -1,6 +1,4 @@
 import mimetypes
-
-mimetypes.add_type("text/javascript", ".js")
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -17,12 +15,15 @@ from auth import (
     require_user,
     verify_google_token,
 )
-from database import Base, engine, get_db
+from database import get_db
+from db_schema import ensure_schema
 from models import File, User
 from telegram_files import TelegramError, get_pdf_path
 
-# ينشئ الجداول إن لم تكن موجودة
-Base.metadata.create_all(bind=engine)
+mimetypes.add_type("text/javascript", ".js")
+
+# ينشئ الجداول والأعمدة الناقصة
+ensure_schema()
 
 app = FastAPI(title="Elite Platform")
 app.add_middleware(
@@ -33,7 +34,9 @@ app.add_middleware(
     https_only=False,  # يصبح True عند النشر على https
 )
 
-FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+BASE = Path(__file__).resolve().parent
+FRONTEND = BASE.parent / "frontend"
+LIBRARY = BASE / "library"
 
 
 class GoogleLogin(BaseModel):
@@ -136,13 +139,21 @@ def file_pdf(file_id: int, db: Session = Depends(get_db)):
     f = db.get(File, file_id)
     if not f:
         raise HTTPException(status_code=404, detail="الملف غير موجود")
+
+    headers = {"Content-Disposition": "inline"}
+
+    # الملفات الكبيرة المحفوظة في مجلد library
+    if f.local_name:
+        path = LIBRARY / Path(f.local_name).name
+        if not path.exists():
+            raise HTTPException(status_code=404, detail="الملف غير متاح الآن")
+        return FileResponse(path, media_type="application/pdf", headers=headers)
+
     try:
         path = get_pdf_path(f.id, f.telegram_file_id)
     except TelegramError:
         raise HTTPException(status_code=502, detail="تعذّر تحميل الملف الآن")
-    return FileResponse(
-        path, media_type="application/pdf", headers={"Content-Disposition": "inline"}
-    )
+    return FileResponse(path, media_type="application/pdf", headers=headers)
 
 
 # يجب أن يبقى هذا السطر في آخر الملف، بعد كل عناوين /api
