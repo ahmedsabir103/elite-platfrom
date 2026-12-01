@@ -250,3 +250,26 @@ def classify_detail(file_name, caption=""):
 
 def classify(file_name, caption=""):
     return classify_detail(file_name, caption)[0]
+    
+
+def parse_query(text):
+    """يحلّل نص البحث إلى مادة ونوع وسنة وكلمات متبقية."""
+    words = tokens(clean(text))
+    subject = kind = year = None
+    rest = []
+    for word in words:
+        if re.fullmatch(r"20[0-3]\d", word):
+            year = int(word)
+            continue
+        if kind is None:
+            hit = next((k for k, keys in KIND_KEYS if word in keys), None)
+            if hit:
+                kind = hit
+                continue
+        if subject is None:
+            label = _match_subject(word, words)
+            if label:
+                subject = label
+                continue
+        rest.append(word)
+    return {"subject": subject, "kind": kind, "year": year, "rest": rest}

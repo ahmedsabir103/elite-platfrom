@@ -15,6 +15,7 @@ from auth import (
     require_user,
     verify_google_token,
 )
+from classifier import normalize, parse_query
 from database import get_db
 from db_schema import ensure_schema
 from models import File, User
@@ -38,9 +39,26 @@ BASE = Path(__file__).resolve().parent
 FRONTEND = BASE.parent / "frontend"
 LIBRARY = BASE / "library"
 
+# ترتيب ظهور المواد في الأزرار، وأي مادة جديدة تظهر بعدها
+SUBJECT_ORDER = [
+    "فيزياء", "رياضيات", "رياضيات أساسية", "كيمياء", "أحياء", "العربية",
+    "الإنجليزية", "هندسية", "حاسوب", "التربية الإسلامية", "دراسات إسلامية",
+    "جغرافيا", "تاريخ", "الفنون والتصميم", "عام",
+]
+
 
 class GoogleLogin(BaseModel):
     credential: str
+
+
+def card(f):
+    return {
+        "id": f.id,
+        "title": f.title,
+        "subject": f.subject,
+        "kind": f.kind,
+        "year": f.year,
+    }
 
 
 @app.get("/api/health")
@@ -94,11 +112,24 @@ def logout(request: Request):
 
 @app.get("/api/files", dependencies=[Depends(require_user)])
 def list_files(
+    q: str = "",
     subject: str | None = None,
     kind: str | None = None,
     year: int | None = None,
+    limit: int = 30,
+    offset: int = 0,
     db: Session = Depends(get_db),
 ):
+    limit = max(1, min(limit, 100))
+    offset = max(0, offset)
+
+    # يفهم نص البحث: مادة ونوع وسنة وكلمات من العنوان
+    parsed = parse_query(q) if q.strip() else None
+    if parsed:
+        subject = subject or parsed["subject"]
+        kind = kind or parsed["kind"]
+        year = year or parsed["year"]
+
     query = db.query(File)
     if subject:
         query = query.filter(File.subject == subject)
@@ -107,17 +138,35 @@ def list_files(
     if year:
         query = query.filter(File.year == year)
 
-    files = query.order_by(File.created_at.desc()).all()
-    return [
-        {
-            "id": f.id,
-            "title": f.title,
-            "subject": f.subject,
-            "kind": f.kind,
-            "year": f.year,
-        }
-        for f in files
-    ]
+    files = query.order_by(File.year.desc().nulls_last(), File.id.desc()).all()
+
+    if parsed:
+        words = [w for w in parsed["rest"] if len(w) >= 2]
+        if words:
+            files = [f for f in files if all(w in normalize(f.title) for w in words)]
+
+    total = len(files)
+    return {"total": total, "items": [card(f) for f in files[offset : offset + limit]]}
+
+
+@app.get("/api/facets", dependencies=[Depends(require_user)])
+def facets(kind: str | None = None, db: Session = Depends(get_db)):
+    subject_query = db.query(File.subject, func.count(File.id))
+    year_query = db.query(File.year).filter(File.year.isnot(None))
+    if kind:
+        subject_query = subject_query.filter(File.kind == kind)
+        year_query = year_query.filter(File.kind == kind)
+
+    counts = dict(subject_query.group_by(File.subject).all())
+    subjects = sorted(
+        counts,
+        key=lambda s: SUBJECT_ORDER.index(s) if s in SUBJECT_ORDER else 99,
+    )
+    years = sorted({y for (y,) in year_query.distinct().all()}, reverse=True)
+    return {
+        "subjects": [{"name": s, "count": counts[s]} for s in subjects],
+        "years": years,
+    }
 
 
 @app.get("/api/files/{file_id}", dependencies=[Depends(require_user)])
@@ -125,13 +174,7 @@ def file_details(file_id: int, db: Session = Depends(get_db)):
     f = db.get(File, file_id)
     if not f:
         raise HTTPException(status_code=404, detail="الملف غير موجود")
-    return {
-        "id": f.id,
-        "title": f.title,
-        "subject": f.subject,
-        "kind": f.kind,
-        "year": f.year,
-    }
+    return card(f)
 
 
 @app.get("/api/files/{file_id}/pdf", dependencies=[Depends(require_user)])
