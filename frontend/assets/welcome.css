@@ -1,0 +1,25 @@
+.auth-page { min-height: 100vh; margin: 0; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box;
+  background: radial-gradient(circle at 15% 20%, rgba(140,106,53,.28), transparent 45%), radial-gradient(circle at 85% 80%, rgba(28,43,74,.30), transparent 45%), #F7F6F2; }
+.auth-card { width: 100%; max-width: 400px; box-sizing: border-box; padding: 32px 24px; text-align: center; border-radius: 28px;
+  background: rgba(255,255,255,.55); backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.8); box-shadow: 0 20px 60px rgba(28,43,74,.15); animation: rise .5s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.auth-logo { width: 76px; height: 76px; object-fit: cover; border-radius: 20px; }
+.auth-card h1 { font-size: 22px; margin: 14px 0 4px; color: #15171A; }
+.auth-sub { margin: 0 0 22px; color: #70757B; font-size: 14px; }
+#google-button { display: flex; justify-content: center; min-height: 44px; }
+.auth-or { display: flex; align-items: center; gap: 10px; margin: 18px 0; color: #70757B; font-size: 12px; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: #E5E2DB; }
+.auth-form { display: flex; flex-direction: column; gap: 12px; }
+.auth-form [hidden] { display: none; }
+.auth-form input { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 14px 16px; border-radius: 14px; border: 1px solid #E5E2DB; background: rgba(255,255,255,.75); outline: none; transition: border-color .2s, box-shadow .2s; }
+.auth-form input:focus { border-color: #1C2B4A; box-shadow: 0 0 0 4px rgba(28,43,74,.12); }
+.auth-pass { position: relative; }
+.auth-pass input { padding-left: 72px; }
+.auth-form button { font: inherit; cursor: pointer; border: 0; background: transparent; }
+.auth-form #f-eye { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: #8C6A35; }
+.auth-form #f-submit { padding: 14px; border-radius: 14px; background: #1C2B4A; color: #fff; font-weight: 600; transition: transform .2s, box-shadow .2s; }
+.auth-form #f-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(28,43,74,.28); }
+.auth-form #f-submit:active { transform: scale(.97); }
+.auth-form #f-toggle { color: #8C6A35; font-size: 14px; }
+.auth-note { margin: 18px 0 0; font-size: 12px; line-height: 1.8; color: #70757B; }
