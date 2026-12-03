@@ -3,24 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مرحبًا بك | مبادرة النخبة</title>
+  <title>تسجيل الدخول | مبادرة النخبة</title>
   <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/welcome.css">
 </head>
-<body>
-
-  <main class="welcome">
-    <img class="welcome-logo" src="assets/elite-logo.jpg" alt="شعار مبادرة النخبة">
-
-    <h1 class="welcome-title">مبادرة النخبة التعليمية</h1>
-    <p class="welcome-sub">سجّل دخولك للوصول إلى الكتب والامتحانات والحلول والمذكرات.</p>
+<body class="auth-page">
+  <main class="auth-card">
+    <img class="auth-logo" src="assets/elite-logo.jpg" alt="شعار مبادرة النخبة">
+    <h1 id="auth-title">تسجيل الدخول</h1>
+    <p class="auth-sub">مبادرة النخبة التعليمية</p>
 
     <div id="google-button"></div>
-    <p class="welcome-error" id="login-message" hidden></p>
+    <div class="auth-or"><span>أو بالبريد الإلكتروني</span></div>
 
-    <p class="welcome-note">
-      تنويه: ملفات المبادرة مجانية لجميع الطلاب، ويُمنع بيعها أو إعادة نشرها بمقابل مادي.
-    </p>
+    <form class="auth-form" id="email-form">
+      <input id="f-name" type="text" placeholder="الاسم" aria-label="الاسم" autocomplete="name" hidden>
+      <input id="f-email" type="email" placeholder="البريد الإلكتروني" aria-label="البريد الإلكتروني" autocomplete="email" required>
+      <div class="auth-pass">
+        <input id="f-password" type="password" placeholder="كلمة المرور" aria-label="كلمة المرور" autocomplete="current-password" required>
+        <button type="button" id="f-eye">إظهار</button>
+      </div>
+      <p class="welcome-error" id="login-message" role="alert" hidden></p>
+      <button type="submit" id="f-submit">دخول</button>
+      <button type="button" id="f-toggle">ليس لديك حساب؟ أنشئ حسابًا</button>
+    </form>
+
+    <p class="auth-note">ملفات المبادرة مجانية لجميع الطلاب، ويُمنع بيعها أو إعادة نشرها بمقابل مادي.</p>
   </main>
 
   <script src="assets/welcome.js"></script>

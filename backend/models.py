@@ -32,5 +32,7 @@ class User(Base):
     google_sub: Mapped[str] = mapped_column(String(64), unique=True)
     email: Mapped[str] = mapped_column(String(320))
     name: Mapped[str] = mapped_column(String(200), default="")
+        # تبقى فارغة لحسابات جوجل
+    password_hash: Mapped[str | None] = mapped_column(String(300), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     last_login_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())

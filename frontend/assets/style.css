@@ -585,3 +585,11 @@ body { min-height: 100vh; background: radial-gradient(circle at 85% 10%, #E9D9B8
 .sections { gap: 14px; }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.email-form { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 320px; margin: 16px auto; }
+.email-form [hidden] { display: none; }
+.email-form input, .email-form button { font: inherit; padding: 12px 14px; border-radius: 14px; border: 1px solid #E5E2DB; }
+.email-form input { background: rgba(255,255,255,.7); color: #15171A; }
+.email-form button { cursor: pointer; transition: transform .2s; }
+.email-form button:active { transform: scale(.97); }
+#f-submit { background: #1C2B4A; color: #fff; }
+#f-toggle { background: transparent; border: 0; color: #8C6A35; }

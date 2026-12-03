@@ -1,4 +1,5 @@
 import os
+import hashlib
 import secrets
 from pathlib import Path
 
@@ -52,3 +53,19 @@ def require_user(request: Request, db: Session = Depends(get_db)):
     if not user:
         raise HTTPException(status_code=401, detail="تسجيل الدخول مطلوب")
     return user
+
+
+def hash_password(password):
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=2**14, r=8, p=1)
+    return salt.hex() + "$" + digest.hex()
+
+
+def check_password(password, stored):
+    if not stored:
+        return False
+    salt_hex, digest_hex = stored.split("$")
+    digest = hashlib.scrypt(
+        password.encode(), salt=bytes.fromhex(salt_hex), n=2**14, r=8, p=1
+    )
+    return secrets.compare_digest(digest.hex(), digest_hex)
