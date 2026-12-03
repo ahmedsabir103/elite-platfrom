@@ -510,3 +510,33 @@ a.file-open { text-align: center; text-decoration: none; }
 }
 
 .more-btn:disabled { opacity: 0.6; cursor: default; }
+/* ===== إعادة التصميم: المرحلة 1 ===== */
+:root { --navy: #1C2B4A; }
+
+.header { background: var(--bg); border-bottom: 1px solid var(--text); padding: 14px max(20px, calc((100% - 1040px) / 2)); }
+.brand { color: var(--text); }
+.nav a { border-radius: 0; border-bottom: 2px solid transparent; padding: 8px 10px; }
+.nav a:hover { background: transparent; color: var(--navy); border-bottom-color: var(--border); }
+.nav a.active { background: transparent; color: var(--navy); border-bottom-color: var(--brand); }
+
+.hero { max-width: 1040px; padding: 56px 20px 32px; text-align: start; animation: rise .5s ease both; }
+.hero .tagline { margin: 0 0 14px; font-weight: 600; font-size: 13px; color: var(--brand); }
+.hero h1 { max-width: 640px; font-size: clamp(30px, 7vw, 52px); line-height: 1.45; color: var(--navy); margin-bottom: 14px; }
+.hero p { max-width: 520px; }
+.hero .search { max-width: 640px; }
+.search:focus { outline: 2px solid var(--navy); }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.btn { padding: 11px 22px; font-size: 14px; font-weight: 600; text-decoration: none; border-radius: 8px; border: 1px solid var(--navy); color: var(--navy); transition: transform .15s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn-main { background: var(--navy); color: var(--white); }
+
+.sections { max-width: 1040px; margin: 0 auto; padding: 16px 20px 56px; display: grid; column-gap: 40px; }
+.sections a { display: block; padding: 20px 0; border-top: 1px solid var(--text); text-decoration: none; color: var(--text); }
+.sections strong { display: block; font-size: 20px; margin-bottom: 4px; }
+.sections span { font-size: 13px; color: var(--muted); }
+.sections a:hover strong { color: var(--brand); }
+@media (min-width: 700px) { .sections { grid-template-columns: repeat(4, 1fr); column-gap: 24px; } }
+
+.page-title { color: var(--navy); font-size: 28px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin-bottom: 14px; }
+.chip.active { background: var(--navy); border-color: var(--navy); }
