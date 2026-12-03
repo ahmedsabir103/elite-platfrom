@@ -540,3 +540,48 @@ a.file-open { text-align: center; text-decoration: none; }
 
 .page-title { color: var(--navy); font-size: 28px; padding-bottom: 12px; border-bottom: 1px solid var(--text); margin-bottom: 14px; }
 .chip.active { background: var(--navy); border-color: var(--navy); }
+/* ===== المرحلة 1ب: القوائم والشعار ===== */
+.brand img { width: 48px; height: 48px; object-view-box: inset(31% 37% 28% 30%); }
+
+@media (min-width: 700px) {
+  .chips { flex-wrap: wrap; overflow: visible; }
+}
+
+.file-list { gap: 0; border-top: 1px solid var(--text); }
+.file-card { background: transparent; border: none; border-bottom: 1px solid var(--border); border-radius: 0; padding: 16px 4px; }
+.file-card:hover { border-color: var(--brand); }
+.file-title { color: var(--navy); }
+.file-actions { flex-direction: row; align-items: center; }
+.file-open { background: var(--navy); color: var(--white); }
+.file-save { background: transparent; }
+
+@media (min-width: 700px) {
+  .hero h1 { max-width: none; font-size: 46px; }
+}
+/* ===== المرحلة 1ج: زجاجي + حركات ===== */
+body { min-height: 100vh; background: radial-gradient(circle at 85% 10%, #E9D9B8 0, transparent 40%), radial-gradient(circle at 10% 60%, #C5D0EA 0, transparent 45%), var(--bg) fixed; }
+
+.brand img { width: 40px; height: 40px; object-view-box: inset(22% 26% 20% 22%); border-radius: 12px; mix-blend-mode: normal; filter: none; border: 1px solid var(--white); box-shadow: 0 2px 8px rgba(28,43,74,.12); }
+
+.header { position: sticky; top: 8px; z-index: 10; max-width: 1080px; margin: 8px auto 0; padding: 10px 16px; border: 1px solid rgba(255,255,255,.8); border-radius: 22px; }
+
+.header, .search, .year-select, .chip, .btn, .file-card, .file-open, .file-save, .more-btn, .sections a, .text-block, .rows {
+  background: rgba(255,255,255,.45);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 6px 20px rgba(28,43,74,.08);
+}
+
+.chip, .btn, .file-open, .file-save, .more-btn { border: 1px solid rgba(255,255,255,.85); border-radius: 999px; transition: transform .25s cubic-bezier(.3,1.8,.5,1), box-shadow .25s; }
+.search, .year-select { border-color: rgba(255,255,255,.85); border-radius: 18px; }
+.btn-main, .chip.active, .file-open { background: rgba(28,43,74,.86); color: var(--white); }
+
+.chip:hover, .btn:hover, .file-open:hover, .file-save:hover, .more-btn:hover { transform: translateY(-2px) scale(1.03); }
+.chip:active, .btn:active, .file-open:active, .file-save:active, .more-btn:active { transform: scale(.94); }
+
+.file-list { gap: 12px; border: none; }
+.file-card, .sections a { border: 1px solid rgba(255,255,255,.85); border-radius: 20px; padding: 18px; transition: transform .25s, box-shadow .25s; animation: rise .45s ease backwards; }
+.file-card:hover, .sections a:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 #fff, 0 12px 28px rgba(28,43,74,.14); }
+.sections { gap: 14px; }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
