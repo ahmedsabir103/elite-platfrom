@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>لوحة الإدارة | مبادرة النخبة</title>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .box { display: grid; gap: 8px; padding: 14px; margin-top: 12px; background: #fff; border: 1px solid #E5E2DB; border-radius: 12px; }
+    .box input, .box select, .box button { font: inherit; padding: 10px; border: 1px solid #E5E2DB; border-radius: 8px; width: 100%; box-sizing: border-box; }
+    .box button { background: #1C2B4A; color: #fff; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="brand"><img src="assets/elite-logo.jpg" alt="شعار مبادرة النخبة"><span>مبادرة النخبة</span></a>
+  </header>
+
+  <main class="page">
+    <h1 class="page-title">لوحة الإدارة</h1>
+    <p id="stats">جاري التحميل...</p>
+    <form id="search" class="box">
+      <input id="q" placeholder="ابحث عن ملف لتعديله">
+      <button>بحث</button>
+      <button type="button" id="showHidden">عرض الملفات المخفية</button>
+    </form>
+    <div id="results"></div>
+  </main>
+
+  <script>
+    const KINDS = { book: "كتاب", exam: "امتحان", solution: "حل", summary: "مذكرة" };
+    const $ = (id) => document.getElementById(id);
+
+    async function api(url, options) {
+      const res = await fetch(url, options);
+      if (res.status === 401) throw new Error("سجّل دخولك أولًا");
+      if (res.status === 403) throw new Error("هذه الصفحة للإدارة فقط");
+      if (!res.ok) throw new Error("حدث خطأ، تأكد من البيانات");
+      return res.json();
+    }
+
+    function field(tag, value) {
+      const el = document.createElement(tag);
+      el.value = value;
+      return el;
+    }
+
+    function editor(file, isHidden = false) {
+      const form = document.createElement("form");
+      form.className = "box";
+      const title = field("input", file.title);
+      const subject = field("input", file.subject);
+      subject.setAttribute("list", "subjects");
+      const kind = document.createElement("select");
+      for (const [value, label] of Object.entries(KINDS)) kind.add(new Option(label, value));
+      kind.value = file.kind;
+      const year = field("input", file.year || "");
+      year.type = "number";
+      year.placeholder = "السنة (للامتحانات والحلول)";
+      const button = document.createElement("button");
+      button.textContent = "حفظ";
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      let hidden = isHidden;
+      const label = () => hidden ? "إظهار للطلاب" : "إخفاء عن الطلاب";
+      toggle.textContent = label();
+      toggle.onclick = async () => {
+        try {
+          await api("/api/admin/files/" + file.id + "/hidden", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ hidden: !hidden })
+          });
+          hidden = !hidden;
+          toggle.textContent = label();
+        } catch (err) {
+          toggle.textContent = err.message;
+        }
+      };
+      form.append(title, subject, kind, year, button, toggle);
+
+      form.onsubmit = async (e) => {
+        e.preventDefault();
+        try {
+          await api("/api/admin/files/" + file.id, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: title.value, subject: subject.value, kind: kind.value,
+              year: year.value ? Number(year.value) : null
+            })
+          });
+          button.textContent = "تم الحفظ ✓";
+        } catch (err) {
+          button.textContent = err.message;
+        }
+      };
+      return form;
+    }
+
+    $("search").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const data = await api("/api/files?limit=20&q=" + encodeURIComponent($("q").value));
+        $("results").replaceChildren(...data.items.map((file) => editor(file)));
+        if (!data.total) $("results").textContent = "لا توجد نتائج";
+      } catch (err) {
+        $("results").textContent = err.message;
+      }
+    };
+
+    $("showHidden").onclick = async () => {
+      try {
+        const files = await api("/api/admin/hidden");
+        $("results").replaceChildren(...files.map((file) => editor(file, true)));
+        if (!files.length) $("results").textContent = "لا توجد ملفات مخفية";
+      } catch (err) {
+        $("results").textContent = err.message;
+      }
+    };
+
+    (async () => {
+      try {
+        const s = await api("/api/admin/stats");
+        $("stats").textContent = "المستخدمون: " + s.users + " • الملفات: " + s.files;
+        const facets = await api("/api/facets");
+        const list = document.createElement("datalist");
+        list.id = "subjects";
+        for (const item of facets.subjects) list.append(new Option(item.name));
+        document.body.append(list);
+      } catch (err) {
+        $("stats").textContent = err.message;
+        $("search").hidden = true;
+      }
+    })();
+  </script>
+</body>
+</html>

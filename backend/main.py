@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
+from admin import router as admin_router
 from starlette.middleware.sessions import SessionMiddleware
 
 from auth import (
@@ -180,7 +181,7 @@ def list_files(
         kind = kind or parsed["kind"]
         year = year or parsed["year"]
 
-    query = db.query(File)
+    query = db.query(File).filter(File.hidden == False)
     if subject:
         query = query.filter(File.subject == subject)
     if kind:
@@ -201,8 +202,8 @@ def list_files(
 
 @app.get("/api/facets", dependencies=[Depends(require_user)])
 def facets(kind: str | None = None, db: Session = Depends(get_db)):
-    subject_query = db.query(File.subject, func.count(File.id))
-    year_query = db.query(File.year).filter(File.year.isnot(None))
+    subject_query = db.query(File.subject, func.count(File.id)).filter(File.hidden == False)
+    year_query = db.query(File.year).filter(File.year.isnot(None), File.hidden == False)
     if kind:
         subject_query = subject_query.filter(File.kind == kind)
         year_query = year_query.filter(File.kind == kind)
@@ -222,7 +223,7 @@ def facets(kind: str | None = None, db: Session = Depends(get_db)):
 @app.get("/api/files/{file_id}", dependencies=[Depends(require_user)])
 def file_details(file_id: int, db: Session = Depends(get_db)):
     f = db.get(File, file_id)
-    if not f:
+    if not f or f.hidden:
         raise HTTPException(status_code=404, detail="الملف غير موجود")
     return card(f)
 
@@ -230,7 +231,7 @@ def file_details(file_id: int, db: Session = Depends(get_db)):
 @app.get("/api/files/{file_id}/pdf", dependencies=[Depends(require_user)])
 def file_pdf(file_id: int, db: Session = Depends(get_db)):
     f = db.get(File, file_id)
-    if not f:
+    if not f or f.hidden:
         raise HTTPException(status_code=404, detail="الملف غير موجود")
 
     headers = {"Content-Disposition": "inline"}
@@ -250,4 +251,5 @@ def file_pdf(file_id: int, db: Session = Depends(get_db)):
 
 
 # يجب أن يبقى هذا السطر في آخر الملف، بعد كل عناوين /api
+app.include_router(admin_router)
 app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")

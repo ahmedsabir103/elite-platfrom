@@ -69,3 +69,15 @@ def check_password(password, stored):
         password.encode(), salt=bytes.fromhex(salt_hex), n=2**14, r=8, p=1
     )
     return secrets.compare_digest(digest.hex(), digest_hex)
+    
+
+def is_admin(user):
+    admins = [e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()]
+    # حسابات جوجل فقط، لأن بريد التسجيل العادي غير متحقق منه
+    return not user.google_sub.startswith("local:") and user.email.lower() in admins
+
+
+def require_admin(user: User = Depends(require_user)):
+    if not is_admin(user):
+        raise HTTPException(status_code=403, detail="هذه الصفحة للإدارة فقط")
+    return user
