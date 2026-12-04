@@ -1,9 +1,15 @@
 // يجعل الموقع يفتح بدون إنترنت. غيّر VERSION إذا أضفنا صفحات جديدة.
-var VERSION = "v1";
+var VERSION = "v2";
 var STATIC_CACHE = "elite-static-" + VERSION;
 var PDF_CACHE = "elite-pdfs";
 
 var PRECACHE = [
+  "/search.html",
+  "/manifest.json",
+  "/assets/icon-180.png",
+  "/assets/icon-192.png",
+  "/assets/icon-512.png",
+  "/assets/welcome.css",
   "/",
   "/index.html",
   "/welcome.html",
