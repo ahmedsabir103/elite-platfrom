@@ -1,3 +1,4 @@
+import os
 import mimetypes
 import secrets
 from pathlib import Path
@@ -37,7 +38,7 @@ app.add_middleware(
     secret_key=get_session_secret(),
     max_age=60 * 60 * 24 * 30,
     same_site="lax",
-    https_only=False,  # يصبح True عند النشر على https
+        https_only=os.getenv("HTTPS_ONLY", "false").lower() == "true",
 )
 
 BASE = Path(__file__).resolve().parent
