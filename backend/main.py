@@ -13,7 +13,7 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from auth import (
     GOOGLE_CLIENT_ID,
-        check_password,
+    check_password,
     hash_password,
     get_session_secret,
     require_user,
@@ -23,6 +23,7 @@ from classifier import normalize, parse_query
 from database import get_db
 from db_schema import ensure_schema
 from models import File, User
+from ratelimit import client_ip, hit, reset
 from telegram_files import TelegramError, get_pdf_path
 
 mimetypes.add_type("text/javascript", ".js")
@@ -133,6 +134,9 @@ def register(body: EmailAuth, request: Request, db: Session = Depends(get_db)):
     if db.query(User).filter(func.lower(User.email) == email).first():
         raise HTTPException(status_code=409, detail="هذا البريد مسجّل، سجّل دخولك")
 
+    # 10 حسابات كل ساعة من نفس العنوان
+    hit(f"register:{client_ip(request)}", 10, 60 * 60)
+
     user = User(
         google_sub="local:" + secrets.token_hex(16),
         email=email,
@@ -149,6 +153,11 @@ def register(body: EmailAuth, request: Request, db: Session = Depends(get_db)):
 @app.post("/api/auth/login")
 def email_login(body: EmailAuth, request: Request, db: Session = Depends(get_db)):
     email = body.email.strip().lower()
+    ip = client_ip(request)
+    email_key = f"login:{ip}:{email[:320]}"
+    hit(f"login-ip:{ip}", 50, 15 * 60)
+    hit(email_key, 5, 15 * 60)
+
     user = (
         db.query(User)
         .filter(func.lower(User.email) == email, User.password_hash.isnot(None))
@@ -156,11 +165,14 @@ def email_login(body: EmailAuth, request: Request, db: Session = Depends(get_db)
     )
     if not user or not check_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="البريد أو كلمة المرور غير صحيحة")
+    reset(email_key)
     user.last_login_at = func.now()
     db.commit()
     request.session.clear()
     request.session["uid"] = user.id
     return {"name": user.name, "email": user.email}
+
+
 @app.get("/api/files", dependencies=[Depends(require_user)])
 def list_files(
     q: str = "",
