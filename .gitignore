@@ -1,4 +1,4 @@
-# أسرار: لا ترفعها أبدًا
+﻿# أسرار: لا ترفعها أبدًا
 .env
 *.env
 
@@ -15,3 +15,6 @@ Thumbs.db
 cache/
 .session_secret
 backend/elite_backup.db
+elite.db
+backend/library_report.tmp
+*.db
