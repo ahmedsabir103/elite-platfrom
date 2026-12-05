@@ -247,7 +247,7 @@ def file_pdf(file_id: int, db: Session = Depends(get_db)):
     if not f or f.hidden:
         raise HTTPException(status_code=404, detail="الملف غير موجود")
 
-    headers = {"Content-Disposition": "inline", "Cache-Control": "private, max-age=86400"}
+        headers = {"Content-Disposition": "inline", "Cache-Control": "private, max-age=86400"}
 
     # الملفات الكبيرة المحفوظة في مجلد library
     if f.local_name:
