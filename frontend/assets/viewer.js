@@ -127,8 +127,9 @@
   pdfjsLib
     .getDocument({
       url: "/api/files/" + id + "/pdf",
-      disableRange: true,
-      disableStream: true
+            disableRange: false,
+      disableStream: false
+      
     })
     .promise.then(function (pdf) {
       status.hidden = true;
