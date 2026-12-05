@@ -127,8 +127,9 @@
   pdfjsLib
     .getDocument({
       url: "/api/files/" + id + "/pdf",
-            disableRange: false,
-      disableStream: false
+                  disableRange: true,
+      disableStream: true
+      
       
     })
     .promise.then(function (pdf) {
