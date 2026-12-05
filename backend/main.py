@@ -116,62 +116,10 @@ def logout(request: Request):
     return {"ok": True}
 
 
-class EmailAuth(BaseModel):
-    email: str
-    password: str
-    name: str = ""
 
 
-@app.post("/api/auth/register")
-def register(body: EmailAuth, request: Request, db: Session = Depends(get_db)):
-    email = body.email.strip().lower()
-    name = body.name.strip()[:200]
-    if "@" not in email or len(email) > 320:
-        raise HTTPException(status_code=400, detail="البريد غير صحيح")
-    if not name:
-        raise HTTPException(status_code=400, detail="اكتب اسمك")
-    if not 8 <= len(body.password) <= 128:
-        raise HTTPException(status_code=400, detail="كلمة المرور من 8 إلى 128 حرفًا")
-    if db.query(User).filter(func.lower(User.email) == email).first():
-        raise HTTPException(status_code=409, detail="هذا البريد مسجّل، سجّل دخولك")
-
-    # 10 حسابات كل ساعة من نفس العنوان
-    hit(f"register:{client_ip(request)}", 10, 60 * 60)
-
-    user = User(
-        google_sub="local:" + secrets.token_hex(16),
-        email=email,
-        name=name,
-        password_hash=hash_password(body.password),
-    )
-    db.add(user)
-    db.commit()
-    request.session.clear()
-    request.session["uid"] = user.id
-    return {"name": user.name, "email": user.email}
 
 
-@app.post("/api/auth/login")
-def email_login(body: EmailAuth, request: Request, db: Session = Depends(get_db)):
-    email = body.email.strip().lower()
-    ip = client_ip(request)
-    email_key = f"login:{ip}:{email[:320]}"
-    hit(f"login-ip:{ip}", 50, 15 * 60)
-    hit(email_key, 5, 15 * 60)
-
-    user = (
-        db.query(User)
-        .filter(func.lower(User.email) == email, User.password_hash.isnot(None))
-        .first()
-    )
-    if not user or not check_password(body.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="البريد أو كلمة المرور غير صحيحة")
-    reset(email_key)
-    user.last_login_at = func.now()
-    db.commit()
-    request.session.clear()
-    request.session["uid"] = user.id
-    return {"name": user.name, "email": user.email}
 
 
 @app.get("/api/files", dependencies=[Depends(require_user)])
