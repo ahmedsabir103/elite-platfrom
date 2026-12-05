@@ -37,4 +37,7 @@ def reset(key):
 
 
 def client_ip(request):
+    real = request.headers.get('cf-connecting-ip')
+    if real:
+        return real.strip()
     return request.client.host if request.client else "unknown"
