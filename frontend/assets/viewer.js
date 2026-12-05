@@ -128,10 +128,8 @@
     .getDocument({
       url: "/api/files/" + id + "/pdf",
                   disableRange: false,
-      disableStream: false
-      
-      
-    })
+      disableStream: false,
+      rangeChunkSize: 1048576})
     .promise.then(function (pdf) {
       status.hidden = true;
       var chain = Promise.resolve();
