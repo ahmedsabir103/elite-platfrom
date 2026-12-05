@@ -52,3 +52,8 @@ frontend/
 ## أسلوب العمل مع Claude
 مستخدم مبتدئ، يعمل على Windows، يفضّل العربية وخطوة واحدة في الرسالة، وحدّ استخدامه ضيق:
 ردود قصيرة وتعديلات موضعية، وملف كامل فقط للملفات الجديدة.
+## النشر (5 ديسمبر) - تم
+الموقع: https://elite-platfrom.onrender.com (Render مجاني) والقاعدة Neon.
+متغيرات Render: DATABASE_URL, HTTPS_ONLY=true, SESSION_SECRET, BOT_TOKEN, ALLOWED_CHAT_IDS, ADMIN_EMAILS, PYTHON_VERSION.
+مجلد library مرفوع للمستودع الخاص. نسخة قديمة من elite.db باقية في سجل git.
+المتبقي: حد المحاولات خلف البروكسي، مزامنة تيليجرام مع Neon، التحقق من البريد، مراجعة نهائية.
