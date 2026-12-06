@@ -34,23 +34,15 @@
     <div id="admins"></div>
   </main>
 
+  <script src="assets/admins-data.js"></script>
   <script>
-    const admins = {
-      "التربية الإسلامية": ["ayosh_124", "iiEmvnn", "hasjafr", "OmarAljundi", "oody1892", "Hiba_seedahmad309", "Mon3em370"],
-      "اللغة العربية": ["tota9omer", "JBabiker", "Abohemed26", "hx1an", "Moumin127", "ahmed_abu_alalaa", "Mo_yaseen45", "minn_hisha", "Mahasin_amin"],
-      "اللغة الإنجليزية": ["Mohvb_amh3r", "ggmu0010", "S_A83_r", "hamur_09", "AmmarJm1", "hayfofo", "honey11Sh13"],
-      "الرياضيات المتخصصة": ["Hamadh_7_7_7_7", "muzn_x", "ALP_M0", "Lowkey_m07", "MO7AMMED375", "misswoodys", "Mohvb_amh3r", "fatimakhider"],
-      "الكيمياء": ["Ahmedmirghani28", "rozaa_147", "MO7AMMED375", "i_Islam_8", "hm3d7273", "Mahasin_amin"],
-      "الفيزياء": ["maloz_01", "Hamadh_7_7_7_7", "mala2412", "yasmky", "tartelna", "EihabHassanN", "fatimakhider", "MO7AMMED375", "Its_MzSd"],
-      "الأحياء": ["tuga8025", "Lowkey_m07", "misswoodys", "honey11Sh13", "Alharith12", "Moumin127", "MudathirIbnkamal", "m_o_belal187322", "Asfar2009", "alahaytham"],
-      "الهندسية": ["Hx1an", "Maal345", "mawa405", "Hamadh_7_7_7_7", "ah_o0md"],
-      "الحاسوب": ["ah_mmv", "Mon3em370"],
-      "المواد الأدبية": ["oody1892", "maeenoo"]
-    };
-
+    const SUBJECTS = ["التربية الإسلامية", "اللغة العربية", "اللغة الإنجليزية", "الرياضيات المتخصصة", "الكيمياء", "الفيزياء", "الأحياء", "الهندسية", "الحاسوب", "المواد الأدبية"];
     const container = document.getElementById("admins");
 
-    for (const subject in admins) {
+    SUBJECTS.forEach(function (subject) {
+      const people = ADMINS_DATA.filter(function (a) { return a[3].indexOf(subject) !== -1; });
+      if (!people.length) return;
+
       const block = document.createElement("section");
       block.className = "text-block";
 
@@ -61,18 +53,18 @@
       const list = document.createElement("div");
       list.className = "handles";
 
-      admins[subject].forEach(function (handle) {
+      people.forEach(function (a) {
         const link = document.createElement("a");
-        link.href = "https://t.me/" + handle;
+        link.href = "https://t.me/" + a[1];
         link.target = "_blank";
         link.rel = "noopener";
-        link.textContent = "@" + handle;
+        link.textContent = a[0] + " (@" + a[1] + ")" + (a[2] !== null ? " · " + a[2] + "%" : "");
         list.appendChild(link);
       });
 
       block.appendChild(list);
       container.appendChild(block);
-    }
+    });
   </script>
 
 <script src="assets/offline.js"></script><script src="assets/app.js"></script></body>
