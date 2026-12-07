@@ -57,3 +57,5 @@ frontend/
 متغيرات Render: DATABASE_URL, HTTPS_ONLY=true, SESSION_SECRET, BOT_TOKEN, ALLOWED_CHAT_IDS, ADMIN_EMAILS, PYTHON_VERSION.
 مجلد library مرفوع للمستودع الخاص. نسخة قديمة من elite.db باقية في سجل git.
 المتبقي: حد المحاولات خلف البروكسي، مزامنة تيليجرام مع Neon، التحقق من البريد، مراجعة نهائية.
+## المراجعة النهائية (6 ديسمبر) - تمت
+7 فحوص نجحت: الدخول، الموبايل، البحث، الحفظ بدون إنترنت، التثبيت PWA، الأسرار، لوحة الإدارة.
