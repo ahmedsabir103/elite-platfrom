@@ -1,5 +1,5 @@
-// يجعل الموقع يفتح بدون إنترنت. غيّر VERSION إذا أضفنا صفحات جديدة.
-var VERSION = "v2";
+// يجعل الموقع يفتح بدون إنترنت. غيّر VERSION إذا أضفنا صفحات جديدة أو عدّلنا ملفات الواجهة.
+var VERSION = "v3";
 var STATIC_CACHE = "elite-static-" + VERSION;
 var PDF_CACHE = "elite-pdfs";
 
@@ -40,7 +40,12 @@ self.addEventListener("install", function (event) {
       .then(function (cache) {
         return Promise.all(
           PRECACHE.map(function (url) {
-            return cache.add(url).catch(function () {});
+            // "reload" يتجاوز ذاكرة المتصفح فنأخذ أحدث نسخة من الخادم
+            return fetch(url, { cache: "reload" })
+              .then(function (response) {
+                if (response && response.ok) return cache.put(url, response);
+              })
+              .catch(function () {});
           })
         );
       })
@@ -89,7 +94,8 @@ function networkFirst(request, timeoutMs) {
       });
     }, timeoutMs);
 
-    fetch(request)
+    // "no-cache" يجعل المتصفح يتحقق من الخادم بدل استخدام نسخة قديمة من القرص
+    fetch(request, { cache: "no-cache" })
       .then(function (response) {
         clearTimeout(timer);
         if (response && response.ok) {
@@ -140,6 +146,7 @@ self.addEventListener("fetch", function (event) {
 
   var url = new URL(request.url);
 
+  // أي نطاق آخر (مثل R2) يمر مباشرة دون تدخل، عدا خطوط جوجل
   if (url.origin !== self.location.origin) {
     if (
       url.hostname === "fonts.googleapis.com" ||
