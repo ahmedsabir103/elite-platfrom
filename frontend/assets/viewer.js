@@ -129,7 +129,7 @@
     return pdfjsLib.getDocument({
       url: url,
       disableRange: false,
-      disableStream: false,
+      disableStream: true,
       disableAutoFetch: true,
       rangeChunkSize: 1048576
     }).promise;
