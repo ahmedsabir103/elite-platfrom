@@ -101,13 +101,13 @@
 
   pdfjsLib.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdf.worker.min.js";
 
-  function renderPage(pdf, n) {
+  var ratio = Math.min(window.devicePixelRatio || 1, 2);
+  var width = Math.min(container.clientWidth - 24, 900);
+
+  function renderInto(pdf, n, slot) {
     return pdf.getPage(n).then(function (page) {
-      var width = Math.min(container.clientWidth - 24, 900);
       var base = page.getViewport({ scale: 1 });
-      var scale = width / base.width;
-      var ratio = window.devicePixelRatio || 1;
-      var viewport = page.getViewport({ scale: scale * ratio });
+      var viewport = page.getViewport({ scale: (width / base.width) * ratio });
 
       var canvas = document.createElement("canvas");
       canvas.className = "viewer-page";
@@ -115,7 +115,8 @@
       canvas.height = viewport.height;
       canvas.style.width = width + "px";
       canvas.style.height = viewport.height / ratio + "px";
-      container.appendChild(canvas);
+      slot.style.minHeight = "";
+      slot.appendChild(canvas);
 
       return page.render({
         canvasContext: canvas.getContext("2d"),
@@ -127,20 +128,38 @@
   pdfjsLib
     .getDocument({
       url: "/api/files/" + id + "/pdf",
-                  disableRange: false,
+      disableRange: false,
       disableStream: false,
-      rangeChunkSize: 1048576})
+      disableAutoFetch: true,
+      rangeChunkSize: 1048576
+    })
     .promise.then(function (pdf) {
       status.hidden = true;
-      var chain = Promise.resolve();
-      for (var n = 1; n <= pdf.numPages; n++) {
-        (function (pageNumber) {
-          chain = chain.then(function () {
-            return renderPage(pdf, pageNumber);
-          });
-        })(n);
-      }
-      return chain;
+      return pdf.getPage(1).then(function (first) {
+        var base = first.getViewport({ scale: 1 });
+        var estimate = Math.round((width * base.height) / base.width);
+
+        var observer = new IntersectionObserver(
+          function (entries) {
+            entries.forEach(function (entry) {
+              if (!entry.isIntersecting) return;
+              var slot = entry.target;
+              observer.unobserve(slot);
+              renderInto(pdf, parseInt(slot.dataset.page, 10), slot);
+            });
+          },
+          { rootMargin: "800px 0px" }
+        );
+
+        for (var n = 1; n <= pdf.numPages; n++) {
+          var slot = document.createElement("div");
+          slot.dataset.page = n;
+          slot.style.cssText =
+            "width:" + width + "px;min-height:" + estimate + "px;margin:0 auto 12px";
+          container.appendChild(slot);
+          observer.observe(slot);
+        }
+      });
     })
     .catch(function () {
       fail("تعذّر فتح الملف. تحقق من الإنترنت أو حاول لاحقًا.");
