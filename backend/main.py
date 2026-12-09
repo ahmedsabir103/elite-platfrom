@@ -3,12 +3,15 @@ import mimetypes
 import secrets
 from pathlib import Path
 
+import boto3
+from botocore.client import Config
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
+from starlette.background import BackgroundTask
 from admin import router as admin_router
 from starlette.middleware.sessions import SessionMiddleware
 
@@ -38,12 +41,50 @@ app.add_middleware(
     secret_key=get_session_secret(),
     max_age=60 * 60 * 24 * 30,
     same_site="lax",
-        https_only=os.getenv("HTTPS_ONLY", "false").lower() == "true",
+    https_only=os.getenv("HTTPS_ONLY", "false").lower() == "true",
 )
 
 BASE = Path(__file__).resolve().parent
 FRONTEND = BASE.parent / "frontend"
 LIBRARY = BASE / "library"
+
+# ---------- Cloudflare R2 ----------
+R2_BUCKET = os.getenv("R2_BUCKET")
+_r2_client = None
+_in_r2 = set()  # مفاتيح عُرف أنها موجودة في R2 (لتجنب الفحص المتكرر)
+
+
+def r2():
+    """يرجع عميل R2، أو None إذا لم تُضبط متغيرات R2."""
+    global _r2_client
+    if _r2_client is None:
+        needed = ("R2_ENDPOINT", "R2_ACCESS_KEY_ID", "R2_SECRET_ACCESS_KEY", "R2_BUCKET")
+        if not all(os.getenv(k) for k in needed):
+            return None
+        _r2_client = boto3.client(
+            "s3",
+            endpoint_url=os.environ["R2_ENDPOINT"],
+            aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+            aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"],
+            region_name="auto",
+            config=Config(signature_version="s3v4"),
+        )
+    return _r2_client
+
+
+def upload_to_r2(path, key):
+    """يرفع ملفًا إلى R2 في الخلفية، وأي فشل لا يؤثر على المستخدم."""
+    try:
+        client = r2()
+        if client is None:
+            return
+        client.upload_file(
+            str(path), R2_BUCKET, key, ExtraArgs={"ContentType": "application/pdf"}
+        )
+        _in_r2.add(key)
+    except Exception:
+        pass
+
 
 # ترتيب ظهور المواد في الأزرار، وأي مادة جديدة تظهر بعدها
 SUBJECT_ORDER = [
@@ -116,12 +157,6 @@ def logout(request: Request):
     return {"ok": True}
 
 
-
-
-
-
-
-
 @app.get("/api/files", dependencies=[Depends(require_user)])
 def list_files(
     q: str = "",
@@ -189,6 +224,38 @@ def file_details(file_id: int, db: Session = Depends(get_db)):
     return card(f)
 
 
+@app.get("/api/files/{file_id}/pdf-url", dependencies=[Depends(require_user)])
+def file_pdf_url(file_id: int, db: Session = Depends(get_db)):
+    """رابط مؤقت لتحميل الملف مباشرة من R2. أي فشل هنا يجعل العارض يرجع للطريقة القديمة."""
+    f = db.get(File, file_id)
+    if not f or f.hidden:
+        raise HTTPException(status_code=404, detail="الملف غير موجود")
+
+    client = r2()
+    if client is None:
+        raise HTTPException(status_code=404, detail="R2 غير مفعّل")
+
+    key = f"pdf/{file_id}.pdf"
+    if key not in _in_r2:
+        try:
+            client.head_object(Bucket=R2_BUCKET, Key=key)
+        except Exception:
+            raise HTTPException(status_code=404, detail="الملف غير موجود في R2")
+        _in_r2.add(key)
+
+    url = client.generate_presigned_url(
+        "get_object",
+        Params={
+            "Bucket": R2_BUCKET,
+            "Key": key,
+            "ResponseContentType": "application/pdf",
+            "ResponseContentDisposition": "inline",
+        },
+        ExpiresIn=6 * 60 * 60,
+    )
+    return {"url": url}
+
+
 @app.get("/api/files/{file_id}/pdf", dependencies=[Depends(require_user)])
 def file_pdf(file_id: int, db: Session = Depends(get_db)):
     f = db.get(File, file_id)
@@ -202,13 +269,24 @@ def file_pdf(file_id: int, db: Session = Depends(get_db)):
         path = LIBRARY / Path(f.local_name).name
         if not path.exists():
             raise HTTPException(status_code=404, detail="الملف غير متاح الآن")
-        return FileResponse(path, media_type="application/pdf", headers=headers)
+        return FileResponse(
+            path,
+            media_type="application/pdf",
+            headers=headers,
+            background=BackgroundTask(upload_to_r2, path, f"pdf/{f.id}.pdf"),
+        )
 
     try:
         path = get_pdf_path(f.id, f.telegram_file_id)
     except TelegramError:
         raise HTTPException(status_code=502, detail="تعذّر تحميل الملف الآن")
-    return FileResponse(path, media_type="application/pdf", headers=headers)
+    # بعد التقديم يُرفع الملف إلى R2 تلقائيًا إن لم يكن هناك
+    return FileResponse(
+        path,
+        media_type="application/pdf",
+        headers=headers,
+        background=BackgroundTask(upload_to_r2, path, f"pdf/{f.id}.pdf"),
+    )
 
 
 # يجب أن يبقى هذا السطر في آخر الملف، بعد كل عناوين /api

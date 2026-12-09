@@ -125,15 +125,29 @@
     });
   }
 
-  pdfjsLib
-    .getDocument({
-      url: "/api/files/" + id + "/pdf",
+  function openDoc(url) {
+    return pdfjsLib.getDocument({
+      url: url,
       disableRange: false,
       disableStream: false,
       disableAutoFetch: true,
       rangeChunkSize: 1048576
+    }).promise;
+  }
+
+  // الطريقة الأسرع: رابط مؤقت من R2. وإن تعذّر لأي سبب نرجع للطريقة القديمة.
+  fetch("/api/files/" + id + "/pdf-url")
+    .then(function (r) {
+      if (!r.ok) throw new Error("no r2");
+      return r.json();
     })
-    .promise.then(function (pdf) {
+    .then(function (d) {
+      return openDoc(d.url);
+    })
+    .catch(function () {
+      return openDoc("/api/files/" + id + "/pdf");
+    })
+    .then(function (pdf) {
       status.hidden = true;
       return pdf.getPage(1).then(function (first) {
         var base = first.getViewport({ scale: 1 });
