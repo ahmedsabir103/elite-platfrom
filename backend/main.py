@@ -239,8 +239,11 @@ def file_pdf_url(file_id: int, db: Session = Depends(get_db)):
     if key not in _in_r2:
         try:
             client.head_object(Bucket=R2_BUCKET, Key=key)
-        except Exception:
-            raise HTTPException(status_code=404, detail="الملف غير موجود في R2")
+        except Exception as exc:
+            raise HTTPException(
+                status_code=404,
+                detail=f"R2 خطأ: {type(exc).__name__}: {str(exc)[:200]}",
+            )
         _in_r2.add(key)
 
     url = client.generate_presigned_url(
