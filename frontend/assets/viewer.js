@@ -131,12 +131,16 @@
       disableRange: false,
       disableStream: true,
       disableAutoFetch: true,
-      rangeChunkSize: 1048576
+      rangeChunkSize: 262144
     }).promise;
   }
 
   // الطريقة الأسرع: رابط مؤقت من R2. وإن تعذّر لأي سبب نرجع للطريقة القديمة.
-  fetch("/api/files/" + id + "/pdf-url")
+  // للمقارنة: أضف &src=server إلى رابط الصفحة لفتح الملف من الخادم بدل R2
+  (params.get("src") === "server"
+    ? Promise.reject(new Error("server"))
+    : fetch("/api/files/" + id + "/pdf-url")
+  )
     .then(function (r) {
       if (!r.ok) throw new Error("no r2");
       return r.json();
