@@ -239,11 +239,8 @@ def file_pdf_url(file_id: int, db: Session = Depends(get_db)):
     if key not in _in_r2:
         try:
             client.head_object(Bucket=R2_BUCKET, Key=key)
-        except Exception as exc:
-            raise HTTPException(
-                status_code=404,
-                detail=f"R2 خطأ: {type(exc).__name__}: {str(exc)[:200]}",
-            )
+        except Exception:
+            raise HTTPException(status_code=404, detail="الملف غير موجود في R2")
         _in_r2.add(key)
 
     url = client.generate_presigned_url(
@@ -272,24 +269,13 @@ def file_pdf(file_id: int, db: Session = Depends(get_db)):
         path = LIBRARY / Path(f.local_name).name
         if not path.exists():
             raise HTTPException(status_code=404, detail="الملف غير متاح الآن")
-        return FileResponse(
-            path,
-            media_type="application/pdf",
-            headers=headers,
-            background=BackgroundTask(upload_to_r2, path, f"pdf/{f.id}.pdf"),
-        )
+        return FileResponse(path, media_type="application/pdf", headers=headers)
 
     try:
         path = get_pdf_path(f.id, f.telegram_file_id)
     except TelegramError:
         raise HTTPException(status_code=502, detail="تعذّر تحميل الملف الآن")
-    # بعد التقديم يُرفع الملف إلى R2 تلقائيًا إن لم يكن هناك
-    return FileResponse(
-        path,
-        media_type="application/pdf",
-        headers=headers,
-        background=BackgroundTask(upload_to_r2, path, f"pdf/{f.id}.pdf"),
-    )
+    return FileResponse(path, media_type="application/pdf", headers=headers)
 
 
 # يجب أن يبقى هذا السطر في آخر الملف، بعد كل عناوين /api
