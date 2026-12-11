@@ -129,17 +129,17 @@
     return pdfjsLib.getDocument({
       url: url,
       disableRange: false,
-      disableStream: true,
+      disableStream: false,
       disableAutoFetch: true,
-      rangeChunkSize: 262144
+      rangeChunkSize: 1048576
     }).promise;
   }
 
   // الطريقة الأسرع: رابط مؤقت من R2. وإن تعذّر لأي سبب نرجع للطريقة القديمة.
-  // للمقارنة: أضف &src=server إلى رابط الصفحة لفتح الملف من الخادم بدل R2
-  (params.get("src") === "server"
-    ? Promise.reject(new Error("server"))
-    : fetch("/api/files/" + id + "/pdf-url")
+  // الافتراضي: الفتح من الخادم كما كان. للتجربة فقط: أضف &src=r2 إلى رابط الصفحة لاستخدام R2
+  (params.get("src") === "r2"
+    ? fetch("/api/files/" + id + "/pdf-url")
+    : Promise.reject(new Error("server"))
   )
     .then(function (r) {
       if (!r.ok) throw new Error("no r2");
