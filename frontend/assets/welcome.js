@@ -37,8 +37,9 @@
     });
     google.accounts.id.renderButton(document.getElementById("google-button"), {
       theme: "outline",
+      shape: "pill",
+      width: Math.min(360, window.innerWidth - 44),
       size: "large",
-      shape: "rectangular",
       text: "signin_with",
       locale: "ar"
     });
